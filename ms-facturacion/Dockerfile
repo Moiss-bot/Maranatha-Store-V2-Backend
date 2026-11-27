@@ -12,6 +12,10 @@ WORKDIR /app
 
 COPY --from=build /workspace/ms-facturacion/target/*.jar app.jar
 
+COPY --from=build /workspace/ms-facturacion/src/main/resources/xsd /xsd
+
+RUN mkdir -p /certificados /archivos-fiscales && chmod 700 /certificados
+
 EXPOSE 8085
 
-ENTRYPOINT ["java","-jar","/app/app.jar"]
+ENTRYPOINT ["sh", "-c", "umask 077; if [ -n \"$SUNAT_CERT_BASE64\" ]; then printf '%s' \"$SUNAT_CERT_BASE64\" | base64 -d > /certificados/maranatha-beta.p12 || exit 1; fi; exec java -jar /app/app.jar"]
